@@ -1,11 +1,21 @@
 package com.intellij.styledComponents
 
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.sharedCodeInsightFixture
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.sharedCodeInsightProjectFixture
 import com.intellij.psi.css.inspections.CssUnknownPropertyInspection
 import com.intellij.psi.css.inspections.invalid.CssInvalidPropertyValueInspection
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 
-class HighlightingTest : BasePlatformTestCase() {
+@TestApplication
+class HighlightingTest {
+  companion object {
+    private val projectFixture = sharedCodeInsightProjectFixture()
+  }
 
+  private val myFixture by sharedCodeInsightFixture(projectFixture)
+
+  @Test
   fun testWithoutArguments_ErrorsHighlighted() {
     myFixture.enableInspections(CssInvalidPropertyValueInspection::class.java, CssUnknownPropertyInspection::class.java)
     doTest("""
@@ -21,6 +31,7 @@ class HighlightingTest : BasePlatformTestCase() {
   """.trimIndent())
   }
 
+    @Test
     fun testErrorSurroundsInterpolationArgument_NotHighlighted() {
         myFixture.enableInspections(CssInvalidPropertyValueInspection::class.java)
         doTest("var someCss = css`\n" +
@@ -34,6 +45,7 @@ class HighlightingTest : BasePlatformTestCase() {
                 "};;`")
     }
 
+    @Test
     fun testErrorAdjacentToInterpolationArgument_NotHighlighted() {
         doTest("var styledSomething = styled.something`\n" +
                 "  perspective: 1000px;\n" +

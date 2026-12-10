@@ -3,21 +3,34 @@ package com.intellij.styledComponents
 import com.intellij.lang.injection.InjectedLanguageManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.sharedCodeInsightFixture
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.sharedCodeInsightProjectFixture
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiLanguageInjectionHost
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.junit5.TestApplication
+import com.intellij.testFramework.junit5.fixture.disposableFixture
 import com.intellij.util.containers.ContainerUtil
-import org.junit.Assert
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
-class InjectionTest : BasePlatformTestCase() {
+@TestApplication
+class InjectionTest {
+    companion object {
+        private val projectFixture = sharedCodeInsightProjectFixture()
+    }
 
+    private val myFixture by sharedCodeInsightFixture(projectFixture)
+    private val disposable by disposableFixture()
+
+    @Test
     fun testTemplateArgumentIsWholeRange() {
         doTest("let css = css`\${someVariable}`")
         doTest("let globalCss = injectGlobal`\${someVariable}`")
     }
 
+    @Test
     fun testCss() {
         doTest("let css = css`\n" +
                 "  color:red;\n" +
@@ -28,6 +41,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "  height:100px;}")
     }
 
+    @Test
     fun testSimpleComponent() {
         doTest("const Title = styled.h1`\n" +
                 "  font-size: 1.5em;\n" +
@@ -37,6 +51,7 @@ class InjectionTest : BasePlatformTestCase() {
                         "}")
     }
 
+    @Test
     fun testComponentWithArgs() {
         doTest("const Button = styled.button`\n" +
                 "    /* Adapt the colours based on primary prop */\n" +
@@ -52,6 +67,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "}")
     }
 
+    @Test
     fun testComplexExpression() {
         doTest("const Input = styled.input.attrs({\n" +
                 "    type: 'password',\n" +
@@ -66,6 +82,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "}")
     }
 
+    @Test
     fun testComplexExpression2() {
         doTest("const ContactMenuIcon = ((styled(Icon)))" +
                 ".attrs({ iconName: 'contact_card' })`\n" +
@@ -75,6 +92,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "}")
     }
 
+    @Test
     fun testKeyframes() {
         doTest("const rotate360 = keyframes`\n" +
                 "    from{\n" +
@@ -97,6 +115,7 @@ class InjectionTest : BasePlatformTestCase() {
 
     }
 
+    @Test
     fun testExtendsComponent() {
         doTest("const TomatoButton = Button.extend`\n" +
                 "   color: tomato;\n" +
@@ -108,6 +127,7 @@ class InjectionTest : BasePlatformTestCase() {
                         "}")
     }
 
+    @Test
     fun testComponentAttrs() {
         doTest("const div = styled.div;\n" +
                 "const FilterIcon = div.attrs({ iconName: 'filter' })`\n" +
@@ -117,6 +137,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "}")
     }
 
+    @Test
     fun testInjectGlobal() {
         doTest("injectGlobal`\n" +
                 "  div{\n" +
@@ -128,6 +149,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "  }\n")
     }
 
+    @Test
     fun testTemplateArgsAtStartEndOfString() {
         doTest("let atStart = styled.div`\${getPropName()}:red`\n" +
                 "let atEnd = styled.div`color:\${getColor()}`\n",
@@ -135,6 +157,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "div {color:EXTERNAL_FRAGMENT_0}")
     }
 
+    @Test
     fun testWithCustomInjectionMediaQuery() {
         setCustomInjectionsConfiguration("media")
         doTest("const Container = styled.div`\n" +
@@ -146,11 +169,13 @@ class InjectionTest : BasePlatformTestCase() {
                 "}", "div {padding: 0 20px;}")
     }
 
+    @Test
     fun testWithUnqualifiedCustomTag() {
         setCustomInjectionsConfiguration("sc")
         doTest("const Container = sc`color: #333;`;", "div {color: #333;}")
     }
 
+    @Test
     fun testCustomInjectionWithComplexTag() {
         setCustomInjectionsConfiguration("bp")
         doTest("const Container = styled.div`\n" +
@@ -162,30 +187,37 @@ class InjectionTest : BasePlatformTestCase() {
                 "}", "div {padding: 0 20px;}")
     }
 
+    @Test
     fun testCssProperty_DoubleQuotedAttributeValue() {
         doTest("<div css=\"color:red\"/>", "div {color:red}")
     }
 
+    @Test
     fun testCssProperty_SingleQuotedAttributeValue() {
         doTest("<div css='color:red'/>", "div {color:red}")
     }
 
+    @Test
     fun testCssProperty_TemplateStringInValue() {
         doTest("<div css={`color:red`}/>", "div {color:red}")
     }
 
+    @Test
     fun testCssProperty_PlainJSStringInValue() {
         doTest("<div css={'color:red'}/>", "div {color:red}")
     }
 
+    @Test
     fun testNoCssPropertyInjectionInHtml() {
         doTestWithExtension("<div css='color:red'/>", "html", emptyArray())
     }
 
+    @Test
     fun testNoInjectionWithObjectInCssProperty() {
         doTest("<div css={{color:'red'}}/>")
     }
 
+    @Test
     fun testStyledJsx() {
         doTest("<style jsx>{`\n" +
                 "  .container {\n" +
@@ -199,6 +231,7 @@ class InjectionTest : BasePlatformTestCase() {
                 "  }\n")
     }
 
+    @Test
     fun testArgumentNestedInjectionBeforeProperty() {
         doTest("const ErrorDiv = styled.div`\n" +
                 "  \${props =>\n" +
@@ -215,6 +248,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionAfterProperty() {
         doTest("const ErrorDiv = styled.div`\n" +
                 "  color: blue;\n" +
@@ -231,6 +265,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionOnlyArgument() {
         doTest("const OptionLabel = styled.div`\n" +
                 "  \${(props) => css`\n" +
@@ -244,6 +279,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionLeadingArgument() {
         doTest("const OptionLabel = styled.div`\${(props) => css`margin-bottom: 0.3em;`} `;",
                 "div {EXTERNAL_FRAGMENT_0 }",
@@ -251,6 +287,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionTrailingArgument() {
         doTest("const OptionLabel = styled.div` \${(props) => css`margin-bottom: 0.3em;`}`;",
                 "div { EXTERNAL_FRAGMENT_0}",
@@ -258,6 +295,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionLeadingAndTrailingArgument() {
         doTest("const OptionLabel = styled.div`\${(props) => css`margin-bottom: 0.3em;`} padding: \${(props) => `5px;`}`;",
                 "div {EXTERNAL_FRAGMENT_0 padding: EXTERNAL_FRAGMENT_1}",
@@ -265,6 +303,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionAdjacentArguments() {
         doTest("const OptionLabel = styled.div`padding: 3px; " +
                 "\${(props) => css`margin-bottom: 0.3em;`}\${'BETWEEN-'}\${props => 'display'}: none;`;",
@@ -273,6 +312,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionAdjacentArgumentsLeading() {
         doTest("const OptionLabel = styled.div`" +
                 "\${(props) => css`margin-bottom: 0.3em;`}\${'margin'}: 20px;\${props => 'display'}: none;`;",
@@ -281,6 +321,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionAdjacentArgumentsTrailing() {
         doTest("const OptionLabel = styled.div`padding: 3px; " +
                 "\${(props) => css`margin-bottom: 0.3em;`}\${'BETWEEN-'}\${props => 'display'}: none; \${'background: red'}`;",
@@ -289,6 +330,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedInjectionAdjacentArgumentsWithInjectionInBetween() {
         doTest("const OptionLabel = styled.div`padding: 3px; " +
                 "\${(props) => css`margin-bottom: 0.3em;`}\${(props) => css`margin-top: 0.3em;`}\${props => 'display'}: none;`;",
@@ -298,6 +340,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentNestedPlainStringCss() {
         doTest("const ErrorDiv = styled.div`\n" +
                 "  \${props =>\n" +
@@ -312,6 +355,7 @@ class InjectionTest : BasePlatformTestCase() {
         )
     }
 
+    @Test
     fun testArgumentsInlinedToInjection() {
         doTest("styled.div`\${false}: absolute;\${reference}: none;`",
                 "div {false: absolute;reference: none;}"
@@ -322,7 +366,7 @@ class InjectionTest : BasePlatformTestCase() {
         val configuration = CustomInjectionsConfiguration.instance(myFixture.project)
         val previousPrefixes = configuration.getTagPrefixes()
         configuration.setTagPrefixes(arrayOf(*prefixes))
-        Disposer.register(myFixture.testRootDisposable, Disposable { configuration.setTagPrefixes(previousPrefixes) })
+        Disposer.register(disposable, Disposable { configuration.setTagPrefixes(previousPrefixes) })
     }
 
     private fun doTest(fileContent: String, vararg expected: String) {
@@ -333,7 +377,7 @@ class InjectionTest : BasePlatformTestCase() {
         myFixture.setCaresAboutInjection(false)
         val file = myFixture.configureByText("dummy.$extension", fileContent)
         myFixture.testHighlighting(true, false, false)
-        Assert.assertEquals(expected.toList(), collectInjectedPsiContents(file))
+        assertEquals(expected.toList(), collectInjectedPsiContents(file))
     }
 
     private fun collectInjectedPsiContents(file: PsiFile): List<String> {
