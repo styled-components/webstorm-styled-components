@@ -37,9 +37,10 @@
     <module name="intellij.platform.lang.impl"/>
     <module name="intellij.platform.projectModel"/>
     <module name="intellij.platform.util.ui"/>
-    <module name="intellij.postcss.paid"/>
+    <module name="intellij.postcss.common"/>
     <module name="intellij.xml.parser"/>
     <module name="intellij.xml.psi"/>
+    <module name="intellij.xml.psi.impl"/>
   </dependencies>
   <!-- endregion -->
   <resource-bundle>messages.StyledComponentsBundle</resource-bundle>
