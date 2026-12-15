@@ -13,6 +13,7 @@ import com.intellij.testFramework.junit5.TestApplication
 import com.intellij.testFramework.junit5.fixture.disposableFixture
 import com.intellij.util.containers.ContainerUtil
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 @TestApplication
@@ -23,6 +24,11 @@ class InjectionTest {
 
     private val myFixture by sharedCodeInsightFixture(projectFixture)
     private val disposable by disposableFixture()
+
+    @BeforeEach
+    fun setUp() {
+        myFixture.useStyledComponents4()
+    }
 
     @Test
     fun testTemplateArgumentIsWholeRange() {

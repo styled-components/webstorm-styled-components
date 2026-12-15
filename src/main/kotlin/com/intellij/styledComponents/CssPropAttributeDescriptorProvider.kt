@@ -1,24 +1,19 @@
 package com.intellij.styledComponents
 
-import com.intellij.javascript.nodejs.util.NodePackage
-import com.intellij.javascript.nodejs.util.NodePackageDescriptor
+import com.intellij.javascript.web.common.NODE_PACKAGES
+import com.intellij.javascript.web.common.NodePackageVersion
 import com.intellij.lang.javascript.DialectDetector
 import com.intellij.lang.javascript.frameworks.jsx.JSXAttributeDescriptorImpl
 import com.intellij.lang.javascript.psi.ecma6.impl.JSLocalImplicitElementImpl
 import com.intellij.lang.javascript.psi.types.JSNamedTypeFactory
 import com.intellij.lang.javascript.psi.types.JSTypeSource
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.roots.ProjectRootManager
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.psi.util.CachedValueProvider
-import com.intellij.psi.util.CachedValuesManager
+import com.intellij.polySymbols.context.PolyContext
+import com.intellij.polySymbols.context.PolyContextPackage
 import com.intellij.psi.xml.XmlTag
 import com.intellij.xml.XmlAttributeDescriptor
 import com.intellij.xml.XmlAttributeDescriptorsProvider
 
-private const val STYLED_COMPONENTS_PACKAGE_NAME = "styled-components"
+private val STYLED_COMPONENTS_PACKAGE: PolyContextPackage<NodePackageVersion> = NODE_PACKAGES.pkg("styled-components")
 
 private val JS_STRING_TYPE = JSNamedTypeFactory.createStringPrimitiveType(JSTypeSource.EMPTY)
 
@@ -31,7 +26,7 @@ internal class CssPropAttributeDescriptorProvider : XmlAttributeDescriptorsProvi
     }
 
     override fun getAttributeDescriptor(name: String?, tag: XmlTag?): XmlAttributeDescriptor? {
-        if (tag != null && isCssPropSupported(tag) && name.equals("css")) {
+        if (name == "css" && tag != null && isCssPropSupported(tag)) {
             return createCssPropertyDescriptor(tag)
         }
         return null
@@ -42,29 +37,10 @@ internal class CssPropAttributeDescriptorProvider : XmlAttributeDescriptorsProvi
         return JSXAttributeDescriptorImpl.create("css", implicit, JS_STRING_TYPE, true)
     }
 
+    /** The `css` prop came in styled-components 4. A hoisted dependency of another package does not turn it on. */
     private fun isCssPropSupported(tag: XmlTag): Boolean {
-        if (!DialectDetector.isJSX(tag)) {
-            return false
-        }
-        val containingFile = tag.containingFile?.originalFile
-        if (containingFile == null || containingFile.virtualFile == null) {
-            return false
-        }
-        if (ApplicationManager.getApplication().isUnitTestMode) {
-            return true
-        }
-        val virtualFile = containingFile.virtualFile
-        val project = containingFile.project
-        return CachedValuesManager.getManager(project).getCachedValue(containingFile) {
-            val styledComponentsPackage = getNodePackage(STYLED_COMPONENTS_PACKAGE_NAME, project, virtualFile)
-            val hasCssProp = styledComponentsPackage?.version?.isGreaterOrEqualThan(4, 0, 0) == true
-            CachedValueProvider.Result(hasCssProp, VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS,
-                    ProjectRootManager.getInstance(project))
-        }
-    }
-
-    private fun getNodePackage(packageName: String, project: Project, virtualFile: VirtualFile): NodePackage? {
-        val nodePackage = NodePackageDescriptor(packageName).findFirstDirectDependencyPackage(project, null, virtualFile)
-        return if (nodePackage.isValid) nodePackage else null
+        if (!DialectDetector.isJSX(tag)) return false
+        val version = PolyContext.getPackageVersion(STYLED_COMPONENTS_PACKAGE, tag) ?: return false
+        return version.isDirectDependency && version.isAtLeast(4)
     }
 }

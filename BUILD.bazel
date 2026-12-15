@@ -48,6 +48,8 @@ jvm_library(
         "//plugins/css/common/psi",
         "//plugins/JavaScriptLanguage/javascript-common",
         "//plugins/JavaScriptLanguage/javascript-psi-impl",
+        "//plugins/JavaScriptLanguage/web-common:javascript-web-common",
+        "@community//platform/polySymbols/shared:polySymbols",
     ],
 )
 ### auto-generated section `build intellij.styled.components` end
@@ -116,6 +118,7 @@ jvm_library(
         "//plugins/JavaScriptLanguage/javascript-backend",
         "@community//platform/testFramework",
         "@community//xml/xml-psi-api:psi",
+        "@community//xml/xml-psi-impl:psi-impl",
         "//plugins/css/codeinsight/analysis",
         "//plugins/css/backend",
         "//plugins/JavaScriptLanguage/javascript-common",

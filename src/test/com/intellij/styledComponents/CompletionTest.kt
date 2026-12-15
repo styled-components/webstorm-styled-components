@@ -26,6 +26,7 @@ class CompletionTest {
   @BeforeEach
   fun setUp() {
     myFixture.testDataPath = IdeaTestExecutionPolicy.getHomePathWithPolicy() + "/plugins/styled-components/testData/completion"
+    myFixture.useStyledComponents4()
   }
 
   @Test
